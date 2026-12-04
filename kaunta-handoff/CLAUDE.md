@@ -8,7 +8,7 @@ Read these before writing code, in this order:
 2. `docs/domain-rules.md` — data model and every business rule (business day, void window, PIN lockout, stock modes, kegs, reconciliation, offline sync). **These rules are the source of truth; the designs illustrate them.**
 3. `docs/screens.md` — one section per screen: purpose, states, data, actions, acceptance criteria, and which design file to match.
 4. `design/README.md` — how to read the `.dc.html` design files and the tokens.
-5. `design/logo/README.md` — the logo files (mark, lockups, app icons, favicon) and which to use on each background. Use these files; don't redraw the logo.
+5. `../polysales-logo-kit/HANDOFF.md` — the PolySales logo (the Price Tag) and tagline "Tag every sale": mark, lockups, app icons, favicon, colours and geometry. Use these files; don't redraw the logo. `node scripts/brand.mjs` copies them into `public/`.
 
 ## Non-negotiables (from the design principles)
 

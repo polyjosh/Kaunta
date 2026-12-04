@@ -10,7 +10,7 @@ import { refreshSnapshots } from './superData';
 import type { Account, AccountProblem, CodeProblem, ManagerProblem, NewPerson, PasswordProblem, PlatformBar } from './platform';
 
 /**
- * Every change to the platform, whichever way Kaunta runs: in the browser demo
+ * Every change to the platform, whichever way PolySales runs: in the browser demo
  * (src/platform/platform.ts, browser storage) or on the server (the session's
  * kaunta_admin / kaunta_super). On the server, the screens' platform is read
  * back after each change (setLivePlatform).
@@ -55,7 +55,7 @@ export async function createOwner(
   );
 }
 
-/** Kaunta adds a manager to one bar. */
+/** PolySales adds a manager to one bar. */
 export async function addManager(barId: string, input: NewPerson & { pin: string }): Promise<{ account: Account } | { error: AccountProblem }> {
   if (!server) {
     const result = await demo.addManager(barId, input);
@@ -68,7 +68,7 @@ export async function addManager(barId: string, input: NewPerson & { pin: string
   return then(server.call('super_add_manager', { bar_id: barId, ...input, counter_hash: await hashSecret(input.pin || '-') }));
 }
 
-/** Kaunta sets an owner's password or a manager's PIN (also unlocks the account). */
+/** PolySales sets an owner's password or a manager's PIN (also unlocks the account). */
 export async function resetSecret(accountId: string, secret: string): Promise<'invalid' | null> {
   if (!server) {
     const problem = await demo.resetSecret(accountId, secret);
@@ -94,7 +94,7 @@ export async function setBarSuspended(barId: string, suspended: boolean): Promis
 export type ResetProblem = 'confirm' | 'not_found';
 
 /**
- * Kaunta resets a bar to new: every record of it goes (sales, menu, stock,
+ * PolySales resets a bar to new: every record of it goes (sales, menu, stock,
  * shifts, approvals, the audit log, phones) and so does everyone the owner
  * added. The bar, its code and its owner stay; it opens in first run.
  * `confirm` is the bar's name, typed.
@@ -141,7 +141,7 @@ export async function changeSuperPassword(current: string, next: string): Promis
   return answer.error ?? null;
 }
 
-/** Kaunta records a change in a bar (a staff PIN, a suspension) as Kaunta. */
+/** PolySales records a change in a bar (a staff PIN, a suspension) as PolySales. */
 export async function kauntaRecord(barId: string, event: AdminEvent): Promise<void> {
   if (!server) {
     await recordAdminEvent(demoStore(barId), { person_id: KAUNTA_ACTOR }, event);

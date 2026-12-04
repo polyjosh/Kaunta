@@ -1,4 +1,4 @@
-# Kaunta: project status
+# PolySales (formerly Kaunta Book): project status
 
 Instructions, non-negotiables and the build order live in `kaunta-handoff/CLAUDE.md`; read it and `kaunta-handoff/docs/` first. This file records where the build stands.
 
@@ -37,7 +37,7 @@ Last updated: 2026-11-17 (everything on the server: accounts, Kaunta, limits, su
 
 ## Brand, landing page, many bars
 
-- **Logo** (`kaunta-handoff/design/logo`): favicon, PWA icons (192/512 and maskable), apple-touch icon and Open Graph image in `public/` and `public/brand/`; the old tally icons are gone. `Logo` (`src/components/Icon.tsx`) is the K-ruler mark drawn inline in the logo's own scheme colours (`--k-logo-ink`, `--k-logo-ember`: dark scheme on Night, light on Day). `Lockup` shows the outlined wordmark files: stacked-dark on the landing page, horizontal on admin sign-in and the bar picker. The counter keeps the mark in its top bar, where the stacked lockup would push the staff grid down.
+- **Logo** (now `polysales-logo-kit/`, see Logo: the Price Tag): favicon, PWA icons (192/512 and maskable), apple-touch icon and Open Graph image in `public/` and `public/brand/`; the old tally icons are gone. `Logo` (`src/components/Icon.tsx`) is the K-ruler mark drawn inline in the logo's own scheme colours (`--k-logo-ink`, `--k-logo-ember`: dark scheme on Night, light on Day). `Lockup` shows the outlined wordmark files: stacked-dark on the landing page, horizontal on admin sign-in and the bar picker. The counter keeps the mark in its top bar, where the stacked lockup would push the staff grid down.
 - **Landing** (`/`, `src/routes/Landing.tsx`): stacked lockup with the tagline, the product promise, "Open the counter" and "Owner or manager sign in", language switch, and a line saying Kaunta never takes payments. Installed counter phones skip it: the manifest's `start_url` is still `/counter/login`.
 - **How people reach the right bar**: a counter phone is bound to one bar by its pairing code, so it always opens straight to that bar's staff list. Owners and admins sign in, and the server lists their bars (`admin_bars`). With one bar it opens directly; with several it asks once ("Which bar?") and remembers the choice on that browser. The bar's name in the admin header switches bars, and owners can **Add a bar** there.
 - **Server**: see `supabase/README.md` → Many bars on one project. Every bar-scoped table has `bar_id`; RLS for the `kaunta_api` role keeps each call inside one bar.
@@ -152,6 +152,21 @@ Last updated: 2026-11-17 (everything on the server: accounts, Kaunta, limits, su
 - Not yet: keys not set; never sent through real OneSignal (sending tested with stand-in `net`/`vault` in `supabase/notifications.test.ts`).
 - Tests: `supabase/notifications.test.ts`, `src/lib/push.test.tsx`.
 
+## Renamed PolySales (2026-12-04)
+
+- The product is **PolySales** (short form PoS), and the platform team that was "Kaunta" (`/super` "PolySales platform", "PolySales set your password", "PolySales has suspended…", the audit log's actor) is PolySales too. Changed: page title and meta, manifest (`name` "PolySales · Till · Cash · Shelf", `short_name` "PolySales"), every English and Kiswahili string, receipts ("Printed … · PolySales"), sign-in cards, counter top bar, code comments, tests, READMEs. Lowercase Kiswahili "kaunta" (counter), and the capitalised Kiswahili "Kaunta" that means counter (`bar.title`, `admin.staff.namePlaceholder`, `admin.product.saved`, `sell.counter`, `product.priceNote`, `product.oosHint`), are unchanged.
+- **Kept on purpose** (renaming would sign out phones, drop local stores or break the live server): storage keys (`kaunta.*`), IndexedDB names (`kaunta-admin-…`, `kaunta-bar-…`), SQL functions and roles (`kaunta_admin`, `kaunta_super`, `kaunta_api`), the `kaunta` actor id, type and file names (`KauntaDB`, `src/platform/kaunta.test.tsx`), migration file names, the npm package name, the `kaunta-handoff/` folder, the Vercel URL `kaunta-book.vercel.app` (also `platform_settings.app_url` for notification links). The demo's preset super-admin password stays `Kaunta@2026`. The server still names Kaunta's person row "Kaunta" (`20261121000000_kaunta_accounts.sql`); screens show it through i18n as PolySales.
+- Product docs in `kaunta-handoff/docs/` and its CLAUDE.md still say Kaunta (design-era documents).
+
+## Logo: the Price Tag (2026-12-04)
+
+- **Source**: `polysales-logo-kit/` (its `HANDOFF.md` has the design, colours and geometry; `source/build.py` drew every file, kerned Manrope outlines). The mark is a P whose bowl is a price tag, with an ember (`#F25C1F`) eyelet and string; the wordmark is "Poly" in ink/white and "Sales" in ember; the tagline is **"Tag every sale"**.
+- `node scripts/brand.mjs` copies the kit into `public/` under the app's names: `favicon.svg/.ico`, `brand/app-icon-192/512`, `brand/app-icon-maskable-192/512`, `brand/apple-touch-icon-180`, `brand/og-dark-1200x630`, and `brand/lockup-{horizontal|stacked}[-tagline]-{light|dark}.svg`. `favicon.ico` is built from the kit's `png/favicon-16/32/48.png` (each drawn at its own size; the kit's own `.ico` shrank the 48 px image, so its 16 px was blurry). Copying, not redrawing: the kit's outlines are kerned, which the old JS outliner could not do (`scripts/font-outline.mjs` removed).
+- `Logo` (`src/components/Icon.tsx`) draws the mark from `--k-logo-ink` (white on Night, `#14161B` on Day) and `--k-logo-ember` (`#F25C1F` in both, `src/styles/app.css`); `size` is its height, and below 24 px the string is left out. `Lockup` takes `tagline`; ratios from `lockup-ratios.json`. Landing: stacked lockup with the tagline; sign-in cards and the bar picker: horizontal, no tagline.
+- Tagline as text: i18n `brand.tagline` (English in both languages for now), page title and manifest name "PolySales · Tag every sale", description "Tag every sale. PolySales shows you when …". `theme_color` stays `#15100C` (still the app's Night colour).
+- **Deleted**: `kaunta-handoff/design/logo/` (the K-ruler and the P-ruler), the `logo-tally` icon in `tokens.json`, the copy of the handoff at the root. The `.dc.html` screen designs still draw the old logo; they remain as the screens' reference.
+- Checked: `npm test` (604 passed), `tsc`; landing, counter, owner sign-in, `/super` sign-in and the admin header at 390 px (demo mode). The e2e suite was not run (Playwright's own browsers are not installed on this machine).
+
 ## Other days on Today and Reconcile; Kaunta resets a bar (asked for after the rename)
 
 - **Calendar** (`src/admin/DayPicker.tsx`): a calendar button opens the browser's date picker, from 35 days back (`DAYS_KEPT`, what `admin_pull` keeps on the device) to today. Today takes `/admin?day=YYYY-MM-DD` ("Sales · Mon 9 Nov", "Did I lose money on …?", Back to today; a day that is today or later is today); Reconcile goes to `/admin/reconcile/<day>`.
@@ -256,13 +271,14 @@ Last updated: 2026-11-17 (everything on the server: accounts, Kaunta, limits, su
 
 ## Open questions (from `kaunta-handoff/CLAUDE.md`, still open)
 
-- Kiswahili strings need a native speaker's review. Step 5 added about 300 (`src/i18n/admin.sw.json`).
+- Kiswahili strings need a native speaker's review. Step 5 added about 300 (`src/i18n/admin.sw.json`). The tagline `brand.tagline` ("Tag every sale") is still English in `extra.sw.json` and needs a translation (the lockups draw it in English).
 - Tot size (30 ml), keg foam allowance (0), and whether "Spilled or broken" always needs approval (built: yes).
 - Real prices: the seed's are placeholders.
 
 ## Not yet done
 
 - Everything is committed: steps 1–5 in `3617480`, up to staff access in `b155a53`, stock, managers, stock per size and Kaunta controls in `48cb153`, the live server (accounts, Kaunta, keys) in `753587c`.
+- **New address (2026-12-04): https://polysales-pos.vercel.app** (polysales.vercel.app belongs to someone else, "Polytec Service Reports"). Added to the `kaunta` project with `npx vercel domains add`; kaunta-book.vercel.app still serves the same app until every phone and owner has moved (each address has its own browser storage: phones must have synced, then open the new address and type the bar code again; owners sign in again; installed apps are reinstalled from the new address; notifications are turned on again there). Notification links: `20261204000000_kaunta_app_url_polysales.sql` sets `platform_settings.app_url` to the new address (**not yet pushed to live**). OneSignal's Site URL is changed by the owner.
 - **Deployed on Vercel** (2026-11-19): https://kaunta-book.vercel.app (project `kaunta`, account polyjosh; kaunta-app and kaunta-chi.vercel.app point to it too; kaunta.vercel.app belongs to another company). `vercel.json` (SPA rewrites, no-cache for `sw.js` and the OneSignal worker), `.vercelignore` (keys never uploaded). Vercel has `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` (production + preview); add `VITE_ONESIGNAL_APP_ID` there too when it exists. Redeploy: `npx vercel deploy --prod`.
 - **Migrations applied to the real Supabase project on 2026-11-18** (`npx supabase db push --remote`, no seed). Migration 4 needed `grant create on schema public to kaunta_api` around its owner changes (Supabase's migration role is not a superuser; PGlite is). Next: Kaunta's password (`set_super_password`), then `/super` → Add an owner.
 - In the demo, all of this is in one browser's storage: anyone with access to the browser can read it. It is for testing, not for real bars' data.

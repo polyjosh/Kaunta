@@ -5,16 +5,16 @@ import { hashSecret, isValidPin, makePin, MIN_PASSWORD, verifySecret } from '../
 import type { Instant } from '../domain/types';
 
 /**
- * The Kaunta platform, as this browser holds it while there is no server
+ * The PolySales platform, as this browser holds it while there is no server
  * (demo mode): the super admin's password, owner and manager accounts, every
  * bar with its counter code, and who may run which bar. Each bar's own data
  * (menu, staff, sales) lives in its IndexedDB store (src/admin/bars.ts).
  *
- * - The super admin (Kaunta staff) signs in at /super with a password, preset
+ * - The super admin (PolySales staff) signs in at /super with a password, preset
  *   until they change it. They create owner accounts with a first bar, and
  *   see every bar.
  * - Owners sign in at /admin with a username and a password; managers with
- *   a username and a 4-digit PIN. Kaunta sets the first one; they can change
+ *   a username and a 4-digit PIN. PolySales sets the first one; they can change
  *   it. Five wrong tries lock the account for 15 minutes. The same password
  *   or PIN lets them in at their bars' counters.
  * - An owner starts more bars, and may choose each bar's code (unique across
@@ -37,12 +37,12 @@ export interface Account {
   secret: SecretKind;
   /** Salted hash of the password or PIN; null while a demo account still has its preset. */
   pin_hash: string | null;
-  /** Who chose the password or PIN in force: Kaunta (to be changed) or the person. */
+  /** Who chose the password or PIN in force: PolySales (to be changed) or the person. */
   pin_set_by: 'kaunta' | 'self';
   failed_attempts: number;
   locked_until: Instant | null;
   created_at: Instant;
-  /** Owners: how many bars they may own, set by Kaunta. Missing or null = no limit. */
+  /** Owners: how many bars they may own, set by PolySales. Missing or null = no limit. */
   max_bars?: number | null;
 }
 
@@ -54,7 +54,7 @@ export interface PlatformBar {
   created_at: Instant;
   /** 'kaunta' for a first bar made by the super admin, else the owner's account id. */
   created_by: string;
-  /** Suspended by Kaunta: nobody attached to it gets in (admin or counter) until access is given back. */
+  /** Suspended by PolySales: nobody attached to it gets in (admin or counter) until access is given back. */
   suspended_at?: Instant | null;
 }
 
@@ -82,7 +82,7 @@ export const SAMPLE_BAR_ID = 'bar_baraka';
 export const LOUNGE_BAR_ID = 'bar_demo_lounge';
 export const LOUNGE_BAR_CODE = 'BRKA4NGE';
 
-/** The sample owner (password) and manager (PIN), as Kaunta set them (demo). */
+/** The sample owner (password) and manager (PIN), as PolySales set them (demo). */
 export const DEMO_OWNER = { id: 'acct_njeri', username: 'njeri', password: 'Baraka@2026' } as const;
 export const DEMO_MANAGER = { id: 'acct_chebet', username: 'chebet', pin: '4826' } as const;
 const PRESETS: Record<string, string> = { [DEMO_OWNER.id]: DEMO_OWNER.password, [DEMO_MANAGER.id]: DEMO_MANAGER.pin };
@@ -150,7 +150,7 @@ type StoredPlatform = Platform | (Omit<Platform, 'version' | 'accounts'> & { ver
 
 /**
  * Version 1 had a 6-digit PIN for everyone. Owners now have a password (their
- * old PIN works as it until changed); managers a 4-digit PIN (Kaunta sets a
+ * old PIN works as it until changed); managers a 4-digit PIN (PolySales sets a
  * new one for anyone who had chosen 6 digits).
  */
 function migrate(stored: StoredPlatform): Platform {
@@ -161,7 +161,7 @@ function migrate(stored: StoredPlatform): Platform {
 
 /**
  * With a Supabase project, the platform comes from the server (all of it for
- * Kaunta, an owner's part for an owner) and is never written to this
+ * PolySales, an owner's part for an owner) and is never written to this
  * browser's storage. Changes then go to the server (src/platform/actions.ts).
  */
 let live: Platform | null = null;
@@ -243,7 +243,7 @@ export interface BarView {
   counter_code: string;
 }
 
-/** The bars an account may run, by name. A bar Kaunta suspended is left out until access is given back. */
+/** The bars an account may run, by name. A bar PolySales suspended is left out until access is given back. */
 export function barsFor(accountId: string, p: Platform = platform()): BarView[] {
   return p.members
     .filter((m) => m.account_id === accountId)
@@ -294,7 +294,7 @@ export function setBarCode(barId: string, code: string): { code: string } | { er
   return { code: stored };
 }
 
-/** Bars an account suspended by Kaunta keeps it out of (to say why it sees none). */
+/** Bars an account suspended by PolySales keeps it out of (to say why it sees none). */
 export function suspendedBarsFor(accountId: string, p: Platform = platform()): PlatformBar[] {
   return p.members.filter((m) => m.account_id === accountId).map((m) => p.bars.find((b) => b.id === m.bar_id)).filter((b): b is PlatformBar => !!b?.suspended_at);
 }
@@ -303,13 +303,13 @@ export function isBarSuspended(barId: string, p: Platform = platform()): boolean
   return !!p.bars.find((b) => b.id === barId)?.suspended_at;
 }
 
-/** Kaunta suspends a bar (its owner, managers and counters lose access) or gives access back. */
+/** PolySales suspends a bar (its owner, managers and counters lose access) or gives access back. */
 export function setBarSuspended(barId: string, suspended: boolean): void {
   update((p) => ({ ...p, bars: p.bars.map((b) => (b.id === barId ? { ...b, suspended_at: suspended ? (b.suspended_at ?? new Date().toISOString()) : null } : b)) }));
 }
 
 /**
- * Kaunta resets a bar to new (demo): everyone the owner added leaves it, and
+ * PolySales resets a bar to new (demo): everyone the owner added leaves it, and
  * managers' accounts that run no other bar are deleted. The bar, its code and
  * its owner stay. Its records are cleared by the caller (actions.resetBar).
  */
@@ -324,7 +324,7 @@ export function resetBarMembers(barId: string): { accountsRemoved: number } {
   return { accountsRemoved: gone.size };
 }
 
-/** How many bars an owner owns, and how many Kaunta lets them own (null = no limit). */
+/** How many bars an owner owns, and how many PolySales lets them own (null = no limit). */
 export function barLimit(accountId: string, p: Platform = platform()): { used: number; max: number | null } {
   const max = p.accounts.find((a) => a.id === accountId)?.max_bars;
   return { used: ownedBars(accountId, p).length, max: max ?? null };
@@ -332,14 +332,14 @@ export function barLimit(accountId: string, p: Platform = platform()): { used: n
 
 export const MAX_BAR_LIMIT = 99;
 
-/** Kaunta sets how many bars an owner may own (1–99), or no limit. Bars they already have stay. */
+/** PolySales sets how many bars an owner may own (1–99), or no limit. Bars they already have stay. */
 export function setBarLimit(accountId: string, max: number | null): 'invalid' | null {
   if (max !== null && (!Number.isInteger(max) || max < 1 || max > MAX_BAR_LIMIT)) return 'invalid';
   update((p) => ({ ...p, accounts: p.accounts.map((a) => (a.id === accountId ? { ...a, max_bars: max } : a)) }));
   return null;
 }
 
-/** An owner starts another bar, within the number Kaunta allows them. Its code is made unless they choose one. */
+/** An owner starts another bar, within the number PolySales allows them. Its code is made unless they choose one. */
 export function createBar(ownerAccountId: string, name: string, code?: string, by: string = ownerAccountId): { bar: PlatformBar } | { error: 'name' | 'limit' | CodeProblem } {
   const trimmed = name.trim();
   if (!trimmed) return { error: 'name' };
@@ -451,14 +451,14 @@ export async function resetSecret(accountId: string, secret: string): Promise<'i
   return null;
 }
 
-/** A 4-digit PIN to suggest when Kaunta sets one. */
+/** A 4-digit PIN to suggest when PolySales sets one. */
 export function suggestPin(): string {
   return makePin();
 }
 
 const PASSWORD_LETTERS = 'abcdefghjkmnpqrstuvwxyz23456789';
 
-/** A password to suggest when Kaunta sets one: easy to read out, "abcd-2345". */
+/** A password to suggest when PolySales sets one: easy to read out, "abcd-2345". */
 export function suggestPassword(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(8));
   const chars = [...bytes].map((b) => PASSWORD_LETTERS[b % PASSWORD_LETTERS.length]!).join('');
@@ -503,7 +503,7 @@ async function newAccount(input: NewPerson, kind: SecretKind, secret: string): P
 
 /**
  * The super admin creates a bar owner: their account (username, a password
- * Kaunta sets) and their first bar with its code (made, or chosen).
+ * PolySales sets) and their first bar with its code (made, or chosen).
  */
 export async function createOwner(input: NewPerson & { password: string; barName: string; barCode?: string; maxBars?: number | null }): Promise<{ account: Account; bar: PlatformBar } | { error: AccountProblem | 'barName' | 'barLimit' | CodeProblem }> {
   const problem = checkPerson(input, 'password', input.password);
@@ -522,7 +522,7 @@ export async function createOwner(input: NewPerson & { password: string; barName
   return { account, bar: made.bar };
 }
 
-/** A manager account for one bar (role admin there), with a 4-digit PIN Kaunta sets. */
+/** A manager account for one bar (role admin there), with a 4-digit PIN PolySales sets. */
 export async function addManager(barId: string, input: NewPerson & { pin: string }): Promise<{ account: Account } | { error: AccountProblem }> {
   const problem = checkPerson(input, 'pin', input.pin);
   if (problem) return { error: problem };
@@ -654,13 +654,13 @@ export function setOwnerSession(accountId: string | null): void {
 
 const SUPER_VIEW = 'kaunta.superView';
 
-/** The bar Kaunta opened in admin from /super (all the owner's tabs, as Kaunta). Only while signed in to /super. */
+/** The bar PolySales opened in admin from /super (all the owner's tabs, as PolySales). Only while signed in to /super. */
 export function superViewBar(): string | null {
   const id = readSession(SUPER_VIEW);
   return id && superSession() && platform().bars.some((b) => b.id === id) ? id : null;
 }
 
-/** The bar Kaunta asked to open, unchecked (on the server, the server checks Kaunta's session). */
+/** The bar PolySales asked to open, unchecked (on the server, the server checks PolySales's session). */
 export function superViewRequest(): string | null {
   return readSession(SUPER_VIEW);
 }

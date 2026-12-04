@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 
 /**
  * Everything in one browser, with no server (data in browser storage), as a
- * new bar really starts: Kaunta's super admin creates the owner and their
+ * new bar really starts: PolySales's super admin creates the owner and their
  * first bar (password and bar code); the owner signs in with username +
  * password, adds the menu and a person with the PIN she sets; at the counter
  * the bar code opens that bar and the person sells with that PIN; the sale is
@@ -48,7 +48,7 @@ test('owner or manager sign in asks for a username and password (or PIN) first',
 });
 
 test('a new bar from start to sale: super admin, owner, staff, counter, admin', async ({ page }) => {
-  // Kaunta: the owner and their first bar, with a PIN and a bar code.
+  // PolySales: the owner and their first bar, with a PIN and a bar code.
   await page.goto('/super');
   await page.getByLabel('Password').fill('Kaunta@2026');
   await page.getByRole('button', { name: 'Sign in' }).click();
@@ -103,7 +103,7 @@ test('a new bar from start to sale: super admin, owner, staff, counter, admin', 
   await page.getByRole('navigation', { name: 'Admin menu' }).getByRole('link', { name: 'Sales' }).click();
   await expect(page.getByText('#001').first()).toBeVisible();
 
-  // And so does Kaunta, on the platform.
+  // And so does PolySales, on the platform.
   await page.goto('/super/bars');
   const barRow = page.getByRole('row', { name: /Test Bar/ });
   await expect(barRow).toContainText('TEST-BAR1');

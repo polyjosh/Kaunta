@@ -33,4 +33,4 @@ The live design canvas (all artboards, interactive where marked) is the Kaunta D
 
 Tokens: `tokens.css` (CSS variables for both themes) and `tokens.json` (same values plus type scale, touch sizes, status → icon/label map and icon paths).
 
-Logo: `logo/` holds the final mark, lockups, wordmark, app icons, favicon and social images for every background, as SVG and PNG. See `logo/README.md` for which file to use where.
+Logo: the PolySales logo kit is in `polysales-logo-kit/` at the project root (see its `HANDOFF.md`). The logos drawn in the `.dc.html` screens are the earlier Kaunta design; the app uses the kit.

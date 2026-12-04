@@ -73,7 +73,7 @@ describe('owner and manager sign-in: username + password (owners) or 4-digit PIN
     expect((await signIn('njeri', DEMO_OWNER.password, new Date(now.getTime() + LOCK_MINUTES * 60_000 + 1)))).toMatchObject({ ok: true });
   });
 
-  it('the owner changes the password Kaunta set; the old one stops working', async () => {
+  it('the owner changes the password PolySales set; the old one stops working', async () => {
     expect(accountByUsername('njeri')!.pin_set_by).toBe('kaunta');
     expect(await changeSecret(DEMO_OWNER.id, 'wrong-one', 'my-own-pass')).toBe('current');
     expect(await changeSecret(DEMO_OWNER.id, DEMO_OWNER.password, 'short')).toBe('invalid');
@@ -120,7 +120,7 @@ describe('owner and manager sign-in: username + password (owners) or 4-digit PIN
 });
 
 describe('the super admin creates owners and their first bar', () => {
-  it('an owner with a username, a password Kaunta sets, and a first bar with the code chosen', async () => {
+  it('an owner with a username, a password PolySales sets, and a first bar with the code chosen', async () => {
     const made = await createOwner({ name: 'Amina', username: 'Amina.K', password: 'amina-2026', barName: 'Kilimani Lounge', barCode: 'kili-mani' });
     expect('error' in made).toBe(false);
     if ('error' in made) return;
@@ -231,8 +231,8 @@ describe('owners add managers to their own bars', () => {
   });
 });
 
-describe('Kaunta: bars an owner may open, suspending a bar', () => {
-  it('an owner opens bars up to the number Kaunta sets; changing it keeps the bars they have', () => {
+describe('PolySales: bars an owner may open, suspending a bar', () => {
+  it('an owner opens bars up to the number PolySales sets; changing it keeps the bars they have', () => {
     expect(barLimit(DEMO_OWNER.id)).toEqual({ used: 2, max: 3 });
     expect('bar' in createBar(DEMO_OWNER.id, 'Baraka Garden')).toBe(true);
     expect(createBar(DEMO_OWNER.id, 'One too many')).toEqual({ error: 'limit' });
@@ -244,7 +244,7 @@ describe('Kaunta: bars an owner may open, suspending a bar', () => {
     expect('bar' in createBar(DEMO_OWNER.id, 'No limit now')).toBe(true);
   });
 
-  it('a new owner may open one bar unless Kaunta says otherwise', async () => {
+  it('a new owner may open one bar unless PolySales says otherwise', async () => {
     const made = await createOwner({ name: 'Wambui', username: 'wambui', password: 'karibu-2026', barName: 'Wambui Bar' });
     if ('error' in made) throw new Error(made.error);
     expect(barLimit(made.account.id)).toEqual({ used: 1, max: 1 });
@@ -261,7 +261,7 @@ describe('Kaunta: bars an owner may open, suspending a bar', () => {
     expect(barsFor(DEMO_MANAGER.id).map((b) => b.id)).toEqual([SAMPLE_BAR_ID]);
   });
 
-  it('Kaunta’s view of a bar lasts only while signed in to /super', () => {
+  it('PolySales’s view of a bar lasts only while signed in to /super', () => {
     setSuperViewBar(SAMPLE_BAR_ID);
     expect(superViewBar()).toBeNull();
     setSuperSession(true);

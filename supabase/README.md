@@ -1,4 +1,4 @@
-# Kaunta on Supabase
+# PolySales on Supabase
 
 The server for counter sync (build step 4) and the admin screens (build step 5). Phones never read or write tables
 directly: row level security is on with no policies and table grants are
@@ -32,7 +32,7 @@ account's `people` row in the bar (role `owner` or `admin`). The calls
 | `admin_push(events)` | Applies admin decisions and changes in order, idempotently by id: approvals (with a 2-minute undo), product and price changes, deliveries, shelf counts, kegs, unlock / PIN reset / add / archive people, revoke a phone, close the day. A change that can't apply (say another admin decided first) is answered `rejected` and changes nothing. | R-VOID-2…4, R-COMP-1, R-STOCK-2…4, R-KEG-1…3, R-PIN-1/2, R-DEV-2, R-DAY-3 |
 | `admin_create_pairing_code(name)` | A 6-digit code for a new counter phone, recorded as made by that admin. | R-DEV-1 |
 | `admin_bars`, `admin_me`, `admin_platform` | The bars they run (suspended bars left out); their account, how many bars they may own, bars suspended on them; their managers. | |
-| `admin_create_bar(name)` | An owner starts another bar, within the number Kaunta allows (`bar_limit`). | |
+| `admin_create_bar(name)` | An owner starts another bar, within the number PolySales allows (`bar_limit`). | |
 | `admin_change_secret(current, next, counter_hash)` | Their own password or PIN. | |
 | `admin_create_manager`, `admin_add_manager`, `admin_remove_manager` | An owner adds a manager to one or more of their own bars, adds an existing manager of theirs to another bar, or takes one off a bar. Audited in each bar. | |
 
@@ -41,13 +41,13 @@ sends a PBKDF2 hash (`counter_hash`, the format of `src/domain/pin.ts`) with
 every new or changed password or PIN; it goes on the account's `people` row in
 each bar. The server's own bcrypt hash is only used to sign in.
 
-**Kaunta** (the super admin, `/super`) signs in with a password kept on the
+**PolySales** (the super admin, `/super`) signs in with a password kept on the
 server (`super_sign_in`, 5 wrong tries lock it 15 minutes, sessions last 12
 hours) and calls `kaunta_super(session, call, args)`: `super_platform`,
 `super_create_owner`, `super_add_manager`, `super_reset_secret`,
 `super_set_bar_limit`, `super_set_bar_suspended`, `super_change_password`, and
 any bar's calls (`admin_pull`, `admin_push`, `admin_set_bar_code`…) as the
-person `kaunta`, so what Kaunta does is audited as Kaunta and the app leaves it
+person `kaunta`, so what PolySales does is audited as PolySales and the app leaves it
 out of owners' and managers' logs. A suspended bar: its owner and managers get
 `bar_suspended`, its phones get `{error: 'bar_suspended'}` from sync (and sign
 everyone out until access is given back), and its code no longer joins phones.
@@ -76,15 +76,15 @@ queued is still accepted.
    ```
 
    Or in **SQL Editor**, run each file in `supabase/migrations/` in order (`20261110000000_kaunta_sync.sql` first, `20261121000000_kaunta_accounts.sql` last). They need the `pgcrypto` extension, which Supabase has; the last migration turns it on if it is off.
-3. For the sample data (Baraka Pub, as in the designs), also run `supabase/seed.sql` (CLI: `psql "<connection string>" < supabase/seed.sql`). A real bar is created by Kaunta in step 5, so skip it for a real project.
-4. Set Kaunta's password, once, in **SQL Editor** (8+ characters; run it again to change it if it is lost, which also signs Kaunta out everywhere):
+3. For the sample data (Baraka Pub, as in the designs), also run `supabase/seed.sql` (CLI: `psql "<connection string>" < supabase/seed.sql`). A real bar is created by PolySales in step 5, so skip it for a real project.
+4. Set PolySales's password, once, in **SQL Editor** (8+ characters; run it again to change it if it is lost, which also signs PolySales out everywhere):
 
    ```sql
-   select public.set_super_password('a long password only Kaunta knows');
+   select public.set_super_password('a long password only PolySales knows');
    ```
 
 5. In **Project Settings → API Keys**, copy the project URL and the **Publishable key** (`sb_publishable_…`) into `.env.local` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`; the file is there with both empty). A project still on legacy keys can use its `anon` key as the publishable key. Never put the secret key or `service_role` key in the app. Restart `npm run dev`.
-6. Open `/super`, sign in with Kaunta's password, and **Add an owner**: their name, username, the password Kaunta gives them, how many bars they may open, and their first bar (its code is made, or typed). Give the owner their username, password and the bar's code.
+6. Open `/super`, sign in with PolySales's password, and **Add an owner**: their name, username, the password PolySales gives them, how many bars they may open, and their first bar (its code is made, or typed). Give the owner their username, password and the bar's code.
 7. The owner signs in at **Owner or manager sign in** (`/admin`), adds their menu and staff, and adds managers under **Staff & devices → Managers**.
 8. On each counter phone, **Open the counter** and type the bar's code (or a one-time 6-digit code from **Staff & devices → Add a counter phone**). Staff tap their name and type the PIN the owner or a manager set.
 
@@ -95,7 +95,7 @@ update public.people set account_id = (select id from public.accounts where user
 update public.bar set owner_account_id = (select id from public.accounts where username = 'njeri') where id = 'bar_baraka';
 ```
 
-(Their first bar from step 6 stays theirs too; Kaunta can suspend it.)
+(Their first bar from step 6 stays theirs too; PolySales can suspend it.)
 
 ## Push notifications (OneSignal)
 
@@ -111,12 +111,12 @@ Messages are in English and Kiswahili (OneSignal picks by the language set in th
 **Keys you provide** (OneSignal dashboard → your app → **Settings** (gear, bottom left) → **Keys & IDs**; names as OneSignal uses them since November 2024):
 
 1. **App ID** (a UUID, e.g. `8a1c…-…`): into Vercel and `.env.local` as `VITE_ONESIGNAL_APP_ID`, and into Supabase Vault (below). It is public.
-2. **App API key**: on the same page, **Add Key** (name it e.g. "Kaunta server"). It starts with `os_v2_app_` and is shown **only once**, so copy it straight into Supabase Vault. It is secret: never in Vercel, `.env.local` or the app. Not the **Key ID** shown next to it afterwards (that one is refused), and not an **Organization API key** (that is for managing apps, not for sending). The server sends it as `Authorization: Key <App API key>` to `https://api.onesignal.com/notifications`. (An old-style "REST API key" from before November 2024 still works, but OneSignal no longer lets you create one.)
+2. **App API key**: on the same page, **Add Key** (name it e.g. "PolySales server"). It starts with `os_v2_app_` and is shown **only once**, so copy it straight into Supabase Vault. It is secret: never in Vercel, `.env.local` or the app. Not the **Key ID** shown next to it afterwards (that one is refused), and not an **Organization API key** (that is for managing apps, not for sending). The server sends it as `Authorization: Key <App API key>` to `https://api.onesignal.com/notifications`. (An old-style "REST API key" from before November 2024 still works, but OneSignal no longer lets you create one.)
 3. Not needed: a Safari key. Safari on macOS 13+ and iPhones on iOS 16.4+ use standard web push, so the app has no Safari setting.
 
 **Set up once:**
 
-1. Create a OneSignal app, platform **Web**, integration **Custom Code** (not "Typical Site": the app passes its own service worker path and scope, and OneSignal only honours those with Custom Code). Site URL: `https://kaunta-book.vercel.app` (for trying it out locally, `http://localhost:5173`). Don't add OneSignal's prompts or bell (Kaunta asks with its own button). The service worker is already in the app: `public/push/onesignal/OneSignalSDKWorker.js`, scope `/push/onesignal/`, Web SDK v16.
+1. Create a OneSignal app, platform **Web**, integration **Custom Code** (not "Typical Site": the app passes its own service worker path and scope, and OneSignal only honours those with Custom Code). Site URL: `https://polysales-pos.vercel.app` (for trying it out locally, `http://localhost:5173`). Don't add OneSignal's prompts or bell (PolySales asks with its own button). The service worker is already in the app: `public/push/onesignal/OneSignalSDKWorker.js`, scope `/push/onesignal/`, Web SDK v16.
 2. In Supabase **SQL Editor**:
    ```sql
    select vault.create_secret('<OneSignal App ID>', 'onesignal_app_id');
@@ -128,7 +128,7 @@ Messages are in English and Kiswahili (OneSignal picks by the language set in th
    ```sql
    select cron.schedule('kaunta-notifications', '15 seconds', 'select public.kaunta_notify_tick()');
    ```
-5. In the app: owners and managers tap their avatar → **Turn on notifications**; on each counter phone, tap your name (top left on Sell) → **Turn on notifications**. iPhones need Kaunta added to the Home Screen first (iOS 16.4+).
+5. In the app: owners and managers tap their avatar → **Turn on notifications**; on each counter phone, tap your name (top left on Sell) → **Turn on notifications**. iPhones need PolySales added to the Home Screen first (iOS 16.4+).
 
 **How it works:** triggers on `approvals`, `products`, `sizes` and `shifts` put each message in `public.notifications` (an outbox the app never reads). Every 15 seconds pg_cron runs `kaunta_notify_tick()`: it adds the unpaid-order reminders, then sends what is waiting to `https://api.onesignal.com/notifications` with pg_net, addressed by OneSignal external id: `account_<accounts.id>` for owners and managers, `device_<devices.id>` for counter phones (the app logs in to OneSignal with those). Until both keys are in Vault nothing is sent; messages older than 10 minutes are dropped, so adding the keys later does not send a backlog. See what went out with `select kind, status, contents->>'en', created_at, error from public.notifications order by id desc limit 20;` and OneSignal's answers in `net._http_response`.
 
@@ -159,5 +159,5 @@ The sample `seed.sql` is the counter's snapshot (five open orders at 22:20). The
 - `supabase/adminSync.test.ts`: the admin's local store syncing with the database (changes up, rows down, a refused change re-pulled).
 - `supabase/firstRun.test.ts`: a project with the migrations only (no seed) has the categories and takes the first-run presets.
 - `supabase/multiBar.test.ts`: an owner lists and starts bars; each bar sees only its rows; a change aimed at another bar's row is refused; an admin of one bar is not an admin of another; a phone paired by one bar syncs only that bar and numbers its own day.
-- `supabase/accounts.test.ts`: Kaunta's password and lock; owners created with their first bar and a bar limit; sign-in, lockout and changing a password; owners adding and removing managers (and not taking another owner's); a suspended bar shutting out its owner, managers and phones but not Kaunta; Kaunta's changes audited as `kaunta`; the publishable key reaching only the entry points.
+- `supabase/accounts.test.ts`: PolySales's password and lock; owners created with their first bar and a bar limit; sign-in, lockout and changing a password; owners adding and removing managers (and not taking another owner's); a suspended bar shutting out its owner, managers and phones but not PolySales; PolySales's changes audited as `kaunta`; the publishable key reaching only the entry points.
 - `supabase/seed.test.ts`: `seed.sql` still matches `kaunta-handoff/data/seed.json`. After changing the seed, run `npm run seed:sql`.

@@ -60,24 +60,24 @@ describe('owner or manager sign in (demo)', () => {
     expect(screen.getByText('Baraka Pub')).toBeInTheDocument();
   });
 
-  it('suggests changing the PIN Kaunta set, and changes it', async () => {
+  it('suggests changing the PIN PolySales set, and changes it', async () => {
     renderAt('/admin');
     await ownerSignIn('chebet', DEMO_MANAGER.pin);
-    const reminder = await screen.findByText('Kaunta set your PIN. Change it to one only you know.');
+    const reminder = await screen.findByText('PolySales set your PIN. Change it to one only you know.');
     await user.click(within(reminder.closest('div')!).getByRole('link', { name: 'Change my PIN' }));
     await user.type(await screen.findByLabelText('Current PIN'), DEMO_MANAGER.pin);
     await user.type(screen.getByLabelText('New PIN (4 digits)'), '9081');
     await user.type(screen.getByLabelText('New PIN again'), '9081');
     await user.click(screen.getByRole('button', { name: 'Save new PIN' }));
     expect(await screen.findByText('Your PIN is changed. Use it next time you sign in, here or at the counter.')).toBeInTheDocument();
-    expect(screen.queryByText('Kaunta set your PIN. Change it to one only you know.')).not.toBeInTheDocument();
+    expect(screen.queryByText('PolySales set your PIN. Change it to one only you know.')).not.toBeInTheDocument();
   });
 });
 
-describe('the Kaunta platform (super admin)', () => {
+describe('the PolySales platform (super admin)', () => {
   it('opens with the preset password and shows every bar', async () => {
     renderAt('/super');
-    expect(await screen.findByRole('heading', { name: 'Kaunta platform' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'PolySales platform' })).toBeInTheDocument();
     await user.type(screen.getByLabelText('Password'), 'wrong');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('That password is not right.');
@@ -124,7 +124,7 @@ describe('the Kaunta platform (super admin)', () => {
     expect(within(menu).getAllByRole('listitem')).toHaveLength(1);
   });
 
-  it('shows a bar’s counter PINs and sets a new one, logged as Kaunta', async () => {
+  it('shows a bar’s counter PINs and sets a new one, logged as PolySales', async () => {
     localStorage.setItem('kaunta.superSession', 'yes');
     renderAt('/super/bars/bar_baraka');
     const staff = (await screen.findByRole('heading', { name: 'Staff at the counter' })).closest('section')!;

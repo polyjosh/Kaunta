@@ -13,7 +13,7 @@ import { serverConfig } from '../sync/config';
  * browser demo, or without the app id, everything here does nothing.
  */
 
-/** The part of OneSignal's v16 web SDK that Kaunta uses. */
+/** The part of OneSignal's v16 web SDK that PolySales uses. */
 export interface OneSignalApi {
   init(options: Record<string, unknown>): Promise<void>;
   login(externalId: string): Promise<void>;
@@ -75,14 +75,14 @@ export function startPush(config: PushConfig | null = pushConfig(), doc: Documen
           serviceWorkerPath: PUSH_WORKER_PATH,
           serviceWorkerParam: { scope: PUSH_WORKER_SCOPE },
           allowLocalhostAsSecureOrigin: true,
-          // Kaunta asks with its own button (counter menu, admin account menu), never on load
+          // PolySales asks with its own button (counter menu, admin account menu), never on load
           // (leave OneSignal's own prompts off in its dashboard).
           autoResubscribe: true,
           notifyButton: { enable: false },
         });
         resolve(sdk);
       } catch (error) {
-        console.warn('[Kaunta] push notifications are off:', error);
+        console.warn('[PolySales] push notifications are off:', error);
         resolve(null);
       }
     });
@@ -112,7 +112,7 @@ export async function pushAs(externalId: string | null, locale?: string): Promis
     else await sdk.logout();
     if (locale) sdk.User.setLanguage(locale);
   } catch (error) {
-    console.warn('[Kaunta] push sign-in failed:', error);
+    console.warn('[PolySales] push sign-in failed:', error);
   }
 }
 

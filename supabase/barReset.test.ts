@@ -30,7 +30,7 @@ beforeEach(async () => {
 });
 afterEach(() => pg.close());
 
-describe('Kaunta resets a bar to new', () => {
+describe('PolySales resets a bar to new', () => {
   it('only when the bar’s name is typed to confirm', async () => {
     expect(await reset({ bar_id: 'bar_baraka', confirm: 'Baraka' })).toEqual({ error: 'confirm' });
     expect(await reset({ bar_id: 'nope', confirm: 'x' })).toEqual({ error: 'not_found' });
@@ -66,7 +66,7 @@ describe('Kaunta resets a bar to new', () => {
     await expect(pg.query("delete from public.audit_events where bar_id = 'bar_baraka'")).rejects.toThrow(/append-only/);
   });
 
-  it('nobody but Kaunta can call it', async () => {
+  it('nobody but PolySales can call it', async () => {
     await expect(call(pg, "select public.kaunta_super('not-a-session', 'super_reset_bar', '{}'::jsonb) as r")).rejects.toThrow(/signed_out/);
     await pg.exec('set role anon');
     await expect(pg.query("select public.super_reset_bar('{}'::jsonb)")).rejects.toThrow(/permission denied/);

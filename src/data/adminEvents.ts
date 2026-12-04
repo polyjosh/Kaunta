@@ -52,7 +52,7 @@ export type AdminEvent =
   | { type: 'person_saved'; payload: { person: Person } }
   | { type: 'person_archived'; payload: { person_id: Id } }
   /**
-   * An owner, manager or Kaunta sets a counter person's 4-digit PIN (staff
+   * An owner, manager or PolySales sets a counter person's 4-digit PIN (staff
    * can't change their own). The PIN goes with the hash so admins can look it
    * up; the audit row keeps neither.
    */
@@ -86,7 +86,7 @@ export type AdminOutboxEntry = AdminEvent & {
 /** The admin's browser is not a counter device; its records say so. */
 export const ADMIN_DEVICE = 'admin';
 
-/** Who a change made on the Kaunta platform (/super) is recorded as. */
+/** Who a change made on the PolySales platform (/super) is recorded as. */
 export const KAUNTA_ACTOR = 'kaunta';
 
 export interface AdminContext {

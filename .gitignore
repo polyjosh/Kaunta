@@ -16,3 +16,6 @@ brag-output/work/
 .vercel
 .env*
 !.env.example
+
+# Portfolio images and video (not part of the app)
+portfolio-*/

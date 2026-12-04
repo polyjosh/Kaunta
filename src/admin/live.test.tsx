@@ -53,7 +53,7 @@ describe('AdminServer', () => {
     expect(server.signedIn).toBe(false);
   });
 
-  it('an expired session signs out; Kaunta uses kaunta_super', async () => {
+  it('an expired session signs out; PolySales uses kaunta_super', async () => {
     const storage = memory();
     storage.setItem('kaunta.adminSession', 'old');
     const server = new AdminServer(config, (async () => new Response('{"message":"signed_out"}', { status: 400 })) as typeof fetch, storage);

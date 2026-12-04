@@ -57,7 +57,7 @@ export function DemoCounterGate({ children }: { children: ReactNode }) {
   );
   // A bar the owner added: no server, so this browser accepts what the counter queues (admin sees it at once).
   useDemoServer(store, !!bar && bar.id !== DEMO_SAMPLE_BAR);
-  // Kaunta suspended the bar: nobody signs in (and whoever was in is out) until access is given back.
+  // PolySales suspended the bar: nobody signs in (and whoever was in is out) until access is given back.
   const p = usePlatform();
   if (bar && isBarSuspended(bar.id, p)) return <SuspendedBar name={bar.name} onChangeBar={changeBar} />;
 
@@ -82,7 +82,7 @@ export function DemoCounterGate({ children }: { children: ReactNode }) {
   );
 }
 
-/** The counter of a bar Kaunta suspended. */
+/** The counter of a bar PolySales suspended. */
 export function SuspendedBar({ name, onChangeBar }: { name: string; onChangeBar?: () => void }) {
   const { t } = useI18n();
   return (

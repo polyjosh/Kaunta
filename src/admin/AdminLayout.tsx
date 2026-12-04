@@ -99,7 +99,7 @@ function AccountMenu() {
   );
 }
 
-/** Kaunta in a bar's admin: say so, and that owners and managers won't see these actions in their logs. */
+/** PolySales in a bar's admin: say so, and that owners and managers won't see these actions in their logs. */
 function KauntaBanner() {
   const { t } = useI18n();
   const { kaunta, signOut } = useAdmin();
@@ -113,8 +113,8 @@ function KauntaBanner() {
   );
 }
 
-/** While the PIN in force is the one Kaunta set, suggest changing it (once per visit, can be put off). */
-/** After signing in: allow notifications (not for Kaunta looking at a bar). */
+/** While the PIN in force is the one PolySales set, suggest changing it (once per visit, can be put off). */
+/** After signing in: allow notifications (not for PolySales looking at a bar). */
 function AdminPushPrompt() {
   const { kaunta } = useAdmin();
   return kaunta ? null : <PushPrompt audience="admin" />;
@@ -172,7 +172,7 @@ export function AdminLayout({ children, wide = true }: { children: ReactNode; wi
     <div className="a-app">
       <header className="a-header">
         <div className="a-header-top">
-          <BarSwitcher name={bar?.name ?? 'Kaunta Book'} day={t('nav.businessDay', { date: dayLabel(day, locale) })} />
+          <BarSwitcher name={bar?.name ?? 'PolySales'} day={t('nav.businessDay', { date: dayLabel(day, locale) })} />
           <div className="a-header-tools">
             <span className="k-chip k-tone-paid a-devices">
               <Icon name="cloud-check" size={16} />

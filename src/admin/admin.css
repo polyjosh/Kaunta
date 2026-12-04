@@ -2563,7 +2563,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Kaunta (the super admin) in a bar's admin. */
+/* PolySales (the super admin) in a bar's admin. */
 .a-kaunta {
   display: flex;
   flex-wrap: wrap;

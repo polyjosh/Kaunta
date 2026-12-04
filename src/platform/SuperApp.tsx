@@ -66,12 +66,12 @@ const digits4 = (v: string) => v.replace(/\D/g, '').slice(0, 4);
 const codeInput = (v: string) => formatBarCode(normaliseBarCode(v).slice(0, BAR_CODE_MAX));
 
 /**
- * /super: the Kaunta platform, for Kaunta staff. A password (preset until
+ * /super: the PolySales platform, for PolySales staff. A password (preset until
  * changed) opens it. It shows every bar and its data, creates owner accounts
  * with their first bar and code, and looks after owners' PINs.
  */
 export function SuperApp({ config = serverConfig() }: { config?: ServerConfig | null } = {}) {
-  // With a Supabase project, Kaunta signs in on the server (kaunta_super) and every screen reads and changes the server.
+  // With a Supabase project, PolySales signs in on the server (kaunta_super) and every screen reads and changes the server.
   const server = useMemo(() => (config ? new AdminServer(config, undefined, undefined, true) : null), [config]);
   const [signedIn, setSignedIn] = useState(() => (server ? server.signedIn : superSession()));
   const [ready, setReady] = useState(!server);
@@ -105,7 +105,7 @@ export function SuperApp({ config = serverConfig() }: { config?: ServerConfig | 
           return (await verifySuperPassword(password)) ? 'ok' : 'wrong';
         }}
         onSignedIn={() => {
-          // The demo's flag also tells admin that Kaunta may open a bar from here.
+          // The demo's flag also tells admin that PolySales may open a bar from here.
           setSuperSession(true);
           setSignedIn(true);
         }}
@@ -170,7 +170,7 @@ function SuperSignIn({ onSignedIn, verify, live }: { onSignedIn: () => void; ver
           <button type="button" aria-pressed={locale === 'en'} onClick={() => setLocale('en')}>English</button>
           <button type="button" aria-pressed={locale === 'sw'} onClick={() => setLocale('sw')}>Kiswahili</button>
         </div>
-        <a className="a-link" href="/?home">← Kaunta Book</a>
+        <a className="a-link" href="/?home">← PolySales</a>
       </form>
     </div>
   );
@@ -338,15 +338,15 @@ function PasswordField({ value, onChange, label }: { value: string; onChange: (v
 }
 
 /**
- * A counter person's PIN, from the platform: Kaunta can look it up and set a
- * new one (logged in the bar's audit log as Kaunta), like owners and managers.
+ * A counter person's PIN, from the platform: PolySales can look it up and set a
+ * new one (logged in the bar's audit log as PolySales), like owners and managers.
  */
 function StaffPin({ barId, person }: { barId: string; person: Person }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
-  // As an owner does it (signed out at once, off the counter's list), but as Kaunta: not in the owner's log.
+  // As an owner does it (signed out at once, off the counter's list), but as PolySales: not in the owner's log.
   const setSuspended = async (suspend: boolean) => {
     await kauntaRecord(barId, { type: suspend ? 'person_suspended' : 'person_reinstated', payload: { person_id: person.id } });
     setConfirming(false);
@@ -648,7 +648,7 @@ function OwnersScreen() {
   );
 }
 
-/** "2 of 3 bars" (or "no limit"), and Kaunta changes it. Bars an owner already has stay. */
+/** "2 of 3 bars" (or "no limit"), and PolySales changes it. Bars an owner already has stay. */
 function BarLimitCell({ account }: { account: Account }) {
   const { t } = useI18n();
   const p = usePlatform();
@@ -789,7 +789,7 @@ function SettingsScreen() {
   );
 }
 
-/** Kaunta on the server: each bar's figures come from pulling it as Kaunta into a store in this browser (wiped on sign-out). */
+/** PolySales on the server: each bar's figures come from pulling it as PolySales into a store in this browser (wiped on sign-out). */
 function liveSnapshots(server: AdminServer) {
   const stores = new Map<string, KauntaDB>();
   const storeFor = (barId: string) => {

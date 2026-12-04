@@ -18,7 +18,7 @@ export function Landing() {
   const install = useInstall();
 
   useEffect(() => {
-    // "← Kaunta Book" on a sign-in card comes back with ?home: stay here, or the installed app would bounce straight back.
+    // "← PolySales" on a sign-in card comes back with ?home: stay here, or the installed app would bounce straight back.
     if (new URLSearchParams(window.location.search).has('home')) return;
     const way = lastWay();
     if (way && isStandalone()) navigate(way, { replace: true });
@@ -29,7 +29,7 @@ export function Landing() {
       <main className="l-main">
         <div className="l-hero">
           <h1 className="l-logo">
-            <Lockup kind="stacked" scheme="dark" height={200} />
+            <Lockup kind="stacked" scheme="dark" height={200} tagline />
           </h1>
           <p className="l-promise">{t('landing.promise')}</p>
         </div>

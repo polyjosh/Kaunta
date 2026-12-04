@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Installing Kaunta as an app (PWA). Chrome, Edge and Android fire
+ * Installing PolySales as an app (PWA). Chrome, Edge and Android fire
  * `beforeinstallprompt` once the app qualifies (manifest, icons, service
- * worker); we keep it for the landing page's "Install Kaunta" button. iPhone
+ * worker); we keep it for the landing page's "Install PolySales" button. iPhone
  * Safari has no such event: there it is Share → Add to Home Screen.
  */
 interface InstallPromptEvent extends Event {

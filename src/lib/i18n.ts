@@ -8,7 +8,7 @@ import extraSw from '../i18n/extra.sw.json';
 // Admin screens (build step 5): copy the designs show that the handoff files lack.
 import adminEn from '../i18n/admin.en.json';
 import adminSw from '../i18n/admin.sw.json';
-// The Kaunta platform (super admin) screens.
+// The PolySales platform (super admin) screens.
 import superEn from '../i18n/super.en.json';
 import superSw from '../i18n/super.sw.json';
 

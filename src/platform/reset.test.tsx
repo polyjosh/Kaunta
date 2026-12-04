@@ -23,7 +23,7 @@ afterEach(async () => {
   resetPlatform();
 });
 
-describe('Kaunta resets a bar to new (demo)', () => {
+describe('PolySales resets a bar to new (demo)', () => {
   it('after typing its name: records and everyone the owner added go; the bar, code and owner stay', async () => {
     const store = demoStore(LOUNGE_BAR_ID);
     await seedNewDemoBar(store, { id: LOUNGE_BAR_ID, name: 'Baraka Lounge', counter_code: LOUNGE_BAR_CODE });

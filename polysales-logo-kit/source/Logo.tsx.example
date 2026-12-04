@@ -1,0 +1,30 @@
+// The PolySales mark (Price Tag), for src/components/Icon.tsx.
+// Colours come from the scheme: --k-logo-ink (white on Night, #14161B on Day)
+// and --k-logo-ember (#F25C1F). CSS variables go in `style`, not in SVG
+// presentation attributes.
+
+type LogoProps = { size?: number; title?: string; className?: string };
+
+export function Logo({ size = 32, title = 'PolySales', className }: LogoProps) {
+  const withString = size >= 24; // the string is too thin to see below ~24 px
+  const vbW = withString ? 82 : 70;
+  const ink = { stroke: 'var(--k-logo-ink)' };
+  const ember = 'var(--k-logo-ember)';
+  return (
+    <svg
+      className={className}
+      viewBox={`23 9 ${vbW} 102`}
+      height={size}
+      width={(size * vbW) / 102}
+      role="img"
+      aria-label={title}
+    >
+      <path d="M32 18V102" style={ink} strokeWidth={16} strokeLinecap="round" fill="none" />
+      <path d="M32 18H62L84 44L62 70H32" style={ink} strokeWidth={16} strokeLinejoin="round" fill="none" />
+      {withString && (
+        <path d="M66 41Q84 18 102 14" style={{ stroke: ember }} strokeWidth={3.5} strokeLinecap="round" fill="none" />
+      )}
+      <circle cx={63} cy={44} r={6} style={{ fill: ember }} />
+    </svg>
+  );
+}

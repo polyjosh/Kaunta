@@ -1,5 +1,5 @@
-import { useId } from 'react';
 import tokens from '../../kaunta-handoff/design/tokens.json';
+import { messages } from '../lib/i18n';
 
 const extra = {
   // The "Over" shift result, as drawn in ShiftClose.dc.html.
@@ -25,52 +25,66 @@ const extra = {
 } as const;
 
 /**
- * The Kaunta mark, "the K-ruler" (kaunta-handoff/design/logo): the ruler stem
- * and arms in the theme's logo ink, the three ticks and the node in its
- * ember. Paths from svg/mark-*.svg; each copy has its own mask ids.
- * Decorative by default (the name sits next to it); give `label` when alone.
+ * The PolySales mark, "the Price Tag" (polysales-logo-kit/HANDOFF.md): a P whose
+ * bowl is a price tag, in the theme's logo ink, with the eyelet and string in its
+ * ember. `size` is the height. Below 24 px the string is too thin to see, so it
+ * is left out. Decorative by default (the name sits next to it); give `label`
+ * when alone.
  */
 export function Logo({ size = 30, label }: { size?: number; label?: string }) {
-  const id = useId().replace(/:/g, '');
+  const withString = size >= 24;
+  const vbW = withString ? 82 : 70;
   return (
     <svg
       className="k-logo"
-      width={size}
       height={size}
-      viewBox="0 0 64 64"
+      width={Math.round((size * vbW) / 102)}
+      viewBox={`23 9 ${vbW} 102`}
       fill="none"
       role={label ? 'img' : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
       focusable="false"
     >
-      <mask id={`${id}s`} maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
-        <rect width="64" height="64" fill="#fff" />
-        <path d="M7 16h7M7 26h7M7 36h7M7 46h7" stroke="#000" strokeWidth="2.6" strokeLinecap="round" />
-      </mask>
-      <mask id={`${id}a`} maskUnits="userSpaceOnUse" x="0" y="0" width="64" height="64">
-        <rect width="64" height="64" fill="#fff" />
-        <circle cx="35" cy="34" r="8.5" fill="#000" />
-      </mask>
-      <rect x="9" y="6" width="12" height="52" rx="6" fill="var(--k-logo-ink)" mask={`url(#${id}s)`} />
-      <path d="M24.5 27h3.5M24.5 34h3.5M24.5 41h3.5" stroke="var(--k-logo-ember)" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M38 31L54 9M38 37L53 56" stroke="var(--k-logo-ink)" strokeWidth="10" strokeLinecap="round" mask={`url(#${id}a)`} />
-      <path d="M35 28.5l5.5 5.5-5.5 5.5-5.5-5.5z" stroke="var(--k-logo-ember)" strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M32 18V102" style={{ stroke: 'var(--k-logo-ink)' }} strokeWidth="16" strokeLinecap="round" />
+      <path d="M32 18H62L84 44L62 70H32" style={{ stroke: 'var(--k-logo-ink)' }} strokeWidth="16" strokeLinejoin="round" />
+      {withString && <path d="M66 41Q84 18 102 14" style={{ stroke: 'var(--k-logo-ember)' }} strokeWidth="3.5" strokeLinecap="round" />}
+      <circle cx="63" cy="44" r="6" style={{ fill: 'var(--k-logo-ember)' }} />
     </svg>
   );
 }
 
-/** The logo with the wordmark (outlined artwork, so no font needed), in the scheme for the background. */
-/** lockup-horizontal-*.svg viewBox: 624.26 × 128 (Kaunta Book; scripts/brand-wordmark.mjs added "Book"). */
-const HORIZONTAL_RATIO = 624.26 / 128;
+/** The tagline, as the lockups draw it (English in both languages until a native speaker translates it). */
+export const TAGLINE = messages.en['brand.tagline'];
 
-export function Lockup({ kind, scheme, height }: { kind: 'stacked' | 'horizontal'; scheme: 'dark' | 'light'; height: number }) {
+/** Lockup sizes, width / height (polysales-logo-kit/lockup-ratios.json). */
+const RATIOS = {
+  horizontal: 416.87 / 128,
+  'horizontal-tagline': 416.87 / 128,
+  stacked: 312.83 / 246.08,
+  'stacked-tagline': 312.83 / 275.92,
+} as const;
+
+/**
+ * The logo with the wordmark (outlined artwork, so no font needed), in the scheme
+ * for the background: light lockups on light, dark on dark. `tagline` adds
+ * "Tag every sale" under the wordmark.
+ */
+export function Lockup({ kind, scheme, height, tagline = false }: { kind: 'stacked' | 'horizontal'; scheme: 'dark' | 'light'; height: number; tagline?: boolean }) {
+  const name = tagline ? (`${kind}-tagline` as const) : kind;
   // Intrinsic sizes from the SVG viewBoxes, so the space is kept before the image loads.
-  const ratio = kind === 'stacked' ? 410.87 / 241.4 : HORIZONTAL_RATIO;
-  return <img className="k-lockup" src={`/brand/lockup-${kind}-${scheme}.svg`} alt="Kaunta Book · Till · Cash · Shelf" height={height} width={Math.round(height * ratio)} />;
+  return (
+    <img
+      className="k-lockup"
+      src={`/brand/lockup-${name}-${scheme}.svg`}
+      alt={tagline ? `PolySales · ${TAGLINE}` : 'PolySales'}
+      height={height}
+      width={Math.round(height * RATIOS[name])}
+    />
+  );
 }
 
-type TokenIcon = Exclude<keyof typeof tokens.icons, 'note' | 'logo-tally'>;
+type TokenIcon = Exclude<keyof typeof tokens.icons, 'note'>;
 export type IconName = TokenIcon | keyof typeof extra;
 
 const paths: Record<string, string> = { ...tokens.icons, ...extra };

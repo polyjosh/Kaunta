@@ -9,7 +9,7 @@ import { KauntaDB } from '../data/db';
 import { DEMO_MANAGER, DEMO_OWNER, PRESET_SUPER_PASSWORD, resetPlatform, SAMPLE_BAR_ID, setBarLimit, setBarSuspended } from './platform';
 
 /**
- * The super admin (Kaunta): how many bars an owner may open, suspending a bar
+ * The super admin (PolySales): how many bars an owner may open, suspending a bar
  * (everyone attached loses access until it is given back), suspending staff in
  * a bar, opening a bar's admin with every owner tab, and staying out of the
  * logs owners and managers see.
@@ -58,7 +58,7 @@ async function openPub() {
   await screen.findByRole('button', { name: 'Baraka Pub: switch bar' });
 }
 
-describe('Kaunta suspends a bar', () => {
+describe('PolySales suspends a bar', () => {
   it('its owner, managers and counter lose access until access is given back', async () => {
     await superSignIn(`/super/bars/${SAMPLE_BAR_ID}`);
     const access = (await screen.findByRole('heading', { name: 'Access' })).closest('section')!;
@@ -87,7 +87,7 @@ describe('Kaunta suspends a bar', () => {
   });
 });
 
-describe('Kaunta in a bar', () => {
+describe('PolySales in a bar', () => {
   it('suspends a counter person as an owner would, and the owner’s log does not show who did it', async () => {
     await superSignIn(`/super/bars/${SAMPLE_BAR_ID}`);
     const staff = (await screen.findByRole('heading', { name: 'Staff at the counter' })).closest('section')!;
@@ -105,22 +105,22 @@ describe('Kaunta in a bar', () => {
     await openPub();
     const suspended = (await screen.findByRole('heading', { name: 'Suspended' })).closest('section')!;
     expect(within(suspended).getByText(/Wanjiku/)).toBeInTheDocument();
-    // …but the log does not say Kaunta did it, on any day.
+    // …but the log does not say PolySales did it, on any day.
     await user.click(screen.getByRole('link', { name: 'Audit log' }));
     await user.selectOptions(await screen.findByLabelText('Day'), 'All days');
     await waitFor(() => expect(document.querySelector('.a-audit-foot')?.textContent).toMatch(/^Showing \d+ of \d+ events,/));
-    expect([...document.querySelectorAll('.a-audit-who')].some((w) => w.textContent!.startsWith('Kaunta'))).toBe(false);
+    expect([...document.querySelectorAll('.a-audit-who')].some((w) => w.textContent!.startsWith('PolySales'))).toBe(false);
   });
 
-  it('opens a bar’s admin with every owner tab; its changes are hidden from owners but not from Kaunta', async () => {
+  it('opens a bar’s admin with every owner tab; its changes are hidden from owners but not from PolySales', async () => {
     await superSignIn(`/super/bars/${SAMPLE_BAR_ID}`);
     await user.click(await screen.findByRole('button', { name: "Open this bar's admin" }));
-    expect(await screen.findByText(/You are in this bar as Kaunta/)).toBeInTheDocument();
+    expect(await screen.findByText(/You are in this bar as PolySales/)).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: /menu/i });
     for (const tab of ['Today', 'Sales', 'Approvals', 'Reconcile', 'Products', 'Stock', 'Kegs', 'Staff & devices', 'Audit log']) {
       expect(within(nav).getByRole('link', { name: new RegExp(`^${tab}`) })).toBeInTheDocument();
     }
-    // Kaunta changes a staff PIN here: in Kaunta's view of the log.
+    // PolySales changes a staff PIN here: in PolySales's view of the log.
     await user.click(within(nav).getByRole('link', { name: 'Staff & devices' }));
     const row = (await screen.findByRole('rowheader', { name: /Otieno/ })).closest('tr')!;
     await user.click(within(row).getByRole('button', { name: /Change PIN/ }));
@@ -130,25 +130,25 @@ describe('Kaunta in a bar', () => {
     await user.click(screen.getByRole('button', { name: 'Save PIN' }));
     await waitFor(async () => expect((await demoStore(SAMPLE_BAR_ID).people.get('p_otieno'))?.pin_code).toBe('1122'));
     await user.click(within(screen.getByRole('navigation', { name: /menu/i })).getByRole('link', { name: 'Audit log' }));
-    await waitFor(() => expect([...document.querySelectorAll('.a-audit-who')].some((w) => w.textContent!.startsWith('Kaunta'))).toBe(true));
+    await waitFor(() => expect([...document.querySelectorAll('.a-audit-who')].some((w) => w.textContent!.startsWith('PolySales'))).toBe(true));
 
-    // Back to Kaunta, then the owner: the same change, without Kaunta in the log.
-    await user.click(screen.getAllByRole('button', { name: 'Back to Kaunta' })[0]!);
+    // Back to PolySales, then the owner: the same change, without PolySales in the log.
+    await user.click(screen.getAllByRole('button', { name: 'Back to PolySales' })[0]!);
     cleanup();
     renderAt('/admin/audit');
     await ownerSignIn('njeri', DEMO_OWNER.password);
     await openPub();
     expect(await screen.findByRole('heading', { name: 'Audit log' })).toBeInTheDocument();
-    // Every day, so Kaunta's change (made on another day's clock) would be there if it were shown.
+    // Every day, so PolySales's change (made on another day's clock) would be there if it were shown.
     await user.selectOptions(screen.getByLabelText('Day'), 'All days');
     await waitFor(() => expect(document.querySelector('.a-audit-foot')?.textContent).toMatch(/^Showing \d+ of \d+ events,/));
-    expect([...document.querySelectorAll('.a-audit-who')].some((w) => w.textContent!.startsWith('Kaunta'))).toBe(false);
-    expect(screen.queryByText(/You are in this bar as Kaunta/)).not.toBeInTheDocument();
+    expect([...document.querySelectorAll('.a-audit-who')].some((w) => w.textContent!.startsWith('PolySales'))).toBe(false);
+    expect(screen.queryByText(/You are in this bar as PolySales/)).not.toBeInTheDocument();
   });
 });
 
-describe('Kaunta sets how many bars an owner may open', () => {
-  it('on Owners & managers; the owner at the limit is told to ask Kaunta', async () => {
+describe('PolySales sets how many bars an owner may open', () => {
+  it('on Owners & managers; the owner at the limit is told to ask PolySales', async () => {
     await superSignIn('/super/owners');
     const row = (await screen.findByRole('rowheader', { name: 'Njeri' })).closest('tr')!;
     expect(within(row).getByText('2 of 3')).toBeInTheDocument();

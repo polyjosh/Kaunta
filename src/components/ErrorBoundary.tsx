@@ -24,7 +24,7 @@ class Boundary extends Component<Props, { error: Error | null; key: string }> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('[Kaunta] screen failed', error, info.componentStack);
+    console.error('[PolySales] screen failed', error, info.componentStack);
   }
 
   render() {

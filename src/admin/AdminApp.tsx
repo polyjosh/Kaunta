@@ -95,7 +95,7 @@ interface AdminAppProps {
  */
 export function AdminApp({ db, config = serverConfig(), server }: AdminAppProps) {
   if (server || config) {
-    // Kaunta opened a bar from /super (signed in to the server as Kaunta): that bar, as Kaunta.
+    // PolySales opened a bar from /super (signed in to the server as PolySales): that bar, as PolySales.
     const kaunta = config && !server ? new AdminServer(config, undefined, undefined, true) : null;
     const view = superViewRequest();
     if (kaunta?.signedIn && view) return <KauntaLiveBar server={kaunta} barId={view} db={db} />;
@@ -328,8 +328,8 @@ function AdminLive({ server: given, db }: { server: AdminServer; db?: KauntaDB }
 }
 
 /**
- * Kaunta on the server, in one bar's admin (opened from /super): pulled and
- * kept in step as Kaunta, every owner tab, even while the bar is suspended.
+ * PolySales on the server, in one bar's admin (opened from /super): pulled and
+ * kept in step as PolySales, every owner tab, even while the bar is suspended.
  */
 function KauntaLiveBar({ server: given, barId, db }: { server: AdminServer; barId: string; db?: KauntaDB }) {
   const [server] = useState(given);
@@ -382,12 +382,12 @@ function KauntaLiveBar({ server: given, barId, db }: { server: AdminServer; barI
 
 /**
  * Without a server (demo): owners sign in with a username and password,
- * managers with a username and PIN (accounts Kaunta created at /super), then
+ * managers with a username and PIN (accounts PolySales created at /super), then
  * see only their bars. Each bar has its own store in this browser.
  */
 function AdminDemo({ db }: { db?: KauntaDB }) {
   const p = usePlatform();
-  // Kaunta opened a bar from /super: that bar, every tab, as Kaunta.
+  // PolySales opened a bar from /super: that bar, every tab, as PolySales.
   const [kauntaBar, setKauntaBar] = useState<string | null>(() => (db ? null : superViewBar()));
   // A store handed in (tests) is the sample bar's, opened as its owner.
   const [accountId, setAccountId] = useState<string | null>(() => (db ? DEMO_OWNER.id : ownerSession()));
@@ -490,9 +490,9 @@ function DemoBars({ account, db, onSignOut }: { account: Account; db?: KauntaDB;
 }
 
 /**
- * Kaunta (the super admin, signed in at /super) in one bar's admin: every tab
- * the owner has, as Kaunta, even while the bar is suspended. Kaunta's actions
- * are audited as Kaunta and left out of what owners and managers see.
+ * PolySales (the super admin, signed in at /super) in one bar's admin: every tab
+ * the owner has, as PolySales, even while the bar is suspended. PolySales's actions
+ * are audited as PolySales and left out of what owners and managers see.
  */
 function KauntaBar({ barId, onBack }: { barId: string; onBack: () => void }) {
   const p = usePlatform();

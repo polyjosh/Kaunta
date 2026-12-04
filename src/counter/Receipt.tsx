@@ -211,7 +211,7 @@ export function Receipt({ data, printedAt }: { data: ReceiptData; printedAt: Dat
 
         <footer className="k-receipt-foot">
           <span>{t('receipt.thanks')}</span>
-          <span>{t('receipt.printed', { time: receiptTime(printedAt, locale) })} · Kaunta Book</span>
+          <span>{t('receipt.printed', { time: receiptTime(printedAt, locale) })} · PolySales</span>
         </footer>
       </article>
     </div>

@@ -1,0 +1,22 @@
+{
+ "horizontal": {
+  "width": 416.87,
+  "height": 128,
+  "ratio": 3.2568
+ },
+ "horizontal-tagline": {
+  "width": 416.87,
+  "height": 128,
+  "ratio": 3.2568
+ },
+ "stacked": {
+  "width": 312.83,
+  "height": 246.08,
+  "ratio": 1.2713
+ },
+ "stacked-tagline": {
+  "width": 312.83,
+  "height": 275.92,
+  "ratio": 1.1338
+ }
+}

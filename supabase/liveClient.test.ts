@@ -50,7 +50,7 @@ afterEach(async () => {
 });
 
 describe('the app against the server', () => {
-  it('Kaunta adds an owner; the owner signs in, runs the bar and adds a manager; Kaunta limits and suspends', async () => {
+  it('PolySales adds an owner; the owner signs in, runs the bar and adds a manager; PolySales limits and suspends', async () => {
     const kaunta = new AdminServer(config, restFetch(pg), memory(), true);
     expect(await kaunta.superSignIn('wrong-password')).toBe('wrong');
     expect(await kaunta.superSignIn('kaunta-live-2026')).toBe('ok');
@@ -83,7 +83,7 @@ describe('the app against the server', () => {
     expect(platform().bars.find((b) => b.id === made.bar.id)?.suspended_at).toBeTruthy();
     expect(await amani.bars()).toEqual([]);
     expect((await amani.me()).suspended).toEqual(['Wambui Bar']);
-    // Kaunta still opens it, as Kaunta.
+    // PolySales still opens it, as PolySales.
     expect((await kaunta.forBar(made.bar.id).pull(null)).me).toBe('kaunta');
     await setBarSuspended(made.bar.id, false);
     await refreshPlatform();

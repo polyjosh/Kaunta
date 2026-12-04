@@ -4,8 +4,8 @@ import type { PGlite } from '@electric-sql/pglite';
 import { call, freshDb, pairAs } from './testDb';
 
 /**
- * Accounts and Kaunta on the server (20261121000000_kaunta_accounts.sql):
- * owners and managers sign in with a username, Kaunta with its password; the
+ * Accounts and PolySales on the server (20261121000000_kaunta_accounts.sql):
+ * owners and managers sign in with a username, PolySales with its password; the
  * app calls kaunta_admin / kaunta_super with the session.
  */
 
@@ -37,7 +37,7 @@ beforeEach(async () => {
 });
 afterEach(() => pg.close());
 
-describe('Kaunta', () => {
+describe('PolySales', () => {
   it('has no way in until its password is set; then signs in, and 5 wrong tries lock it', async () => {
     expect(await call(pg, 'select public.super_sign_in($1) as r', ['anything'])).toEqual({ ok: false, reason: 'not_set' });
     const token = await kaunta();
@@ -48,7 +48,7 @@ describe('Kaunta', () => {
     await expect(superCall('not-a-session', 'super_platform')).rejects.toThrow('signed_out');
   });
 
-  it('creates an owner with their first bar; they may open one bar until Kaunta allows more', async () => {
+  it('creates an owner with their first bar; they may open one bar until PolySales allows more', async () => {
     const k = await kaunta();
     const { made, token, barId } = await owner(k, 'wambui', { bar_code: 'WAMBUI1' });
     expect(made.account).toMatchObject({ username: 'wambui', secret: 'password', max_bars: 1, pin_set_by: 'kaunta' });
@@ -129,7 +129,7 @@ describe('owners and managers', () => {
 });
 
 describe('a suspended bar', () => {
-  it('shuts out its owner, managers and phones until Kaunta gives access back; Kaunta still gets in', async () => {
+  it('shuts out its owner, managers and phones until PolySales gives access back; PolySales still gets in', async () => {
     const k = await kaunta();
     const { token, barId } = await owner(k);
     await superCall(k, 'super_set_bar_suspended', { bar_id: 'bar_baraka', suspended: true });
@@ -142,7 +142,7 @@ describe('a suspended bar', () => {
     expect(await call(pg, 'select public.sync_pull($1, null) as r', [phone])).toEqual({ error: 'bar_suspended' });
     expect(await call(pg, `select public.sync_push($1, '[]'::jsonb) as r`, [phone])).toEqual({ error: 'bar_suspended' });
     expect(await call(pg, 'select public.pair_with_bar_code($1) as r', ['BRKA-PUB2'])).toEqual({ error: 'bar_suspended' });
-    // Kaunta, as the person 'kaunta'.
+    // PolySales, as the person 'kaunta'.
     expect((await superCall(k, 'admin_pull', { p_bar_id: barId })).me).toBe('kaunta');
 
     await superCall(k, 'super_set_bar_suspended', { bar_id: barId, suspended: false });
@@ -152,7 +152,7 @@ describe('a suspended bar', () => {
   });
 });
 
-describe('Kaunta in a bar', () => {
+describe('PolySales in a bar', () => {
   it('sets a staff PIN and suspends someone as the person ‘kaunta’ (so the app can leave it out of owners’ logs)', async () => {
     const k = await kaunta();
     const res = await superCall(k, 'admin_push', {

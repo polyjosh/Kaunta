@@ -9,9 +9,9 @@
   --k-warning-line: #5a4818;
   --k-chip-font: 16px;
   --k-warning-card: #2a2312;
-  /* Logo, "dark" scheme (kaunta-handoff/design/logo/README.md). */
-  --k-logo-ink: #f7eee4;
-  --k-logo-ember: #ff8f3f;
+  /* Logo on dark (polysales-logo-kit/HANDOFF.md): white P, ember eyelet and string. */
+  --k-logo-ink: #ffffff;
+  --k-logo-ember: #f25c1f;
 }
 
 :root[data-theme='day'] {
@@ -22,8 +22,8 @@
   --k-chip-font: 15px;
   --k-warning-card: var(--k-warning-bg);
   /* Logo, "light" scheme. */
-  --k-logo-ink: #22180f;
-  --k-logo-ember: #e0681a;
+  --k-logo-ink: #14161b;
+  --k-logo-ember: #f25c1f;
 }
 
 *,

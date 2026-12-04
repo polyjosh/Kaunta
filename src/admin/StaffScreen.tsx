@@ -18,7 +18,7 @@ import { dayLabel, deviceName, hhmm, personName } from './data';
 
 const COLOURS = ['#F4A3A0', '#FFB27A', '#E9C46A', '#9ED9B8', '#A9C8F0', '#D3B8FF', '#C9D98E', '#F2B5D4'];
 const ROLES: Role[] = ['counter', 'server', 'admin', 'owner'];
-/** Owners and managers have accounts (Kaunta creates them); here the bar adds counter staff and servers. */
+/** Owners and managers have accounts (PolySales creates them); here the bar adds counter staff and servers. */
 const ADDABLE: Role[] = ['counter', 'server'];
 const REVOKE_REASONS = ['lost', 'stolen', 'replaced', 'left'] as const;
 /** A device counts as synced if it reached the server in the last 15 minutes. */
@@ -143,7 +143,7 @@ function AddPerson({ onDone, colourIndex }: { onDone: (added: { person: Person; 
   );
 }
 
-/** Counter staff and servers can be suspended; owners and managers are Kaunta accounts. */
+/** Counter staff and servers can be suspended; owners and managers are PolySales accounts. */
 const isStaff = (p: Person) => p.role === 'counter' || p.role === 'server';
 
 /** Staff, servers & devices (Staff.dc.html). R-PIN-1, R-DEV-1, R-DEV-2; PINs set here, never by staff. */
@@ -178,7 +178,7 @@ export function StaffScreen() {
     return [when, where].filter(Boolean).join(' · ');
   };
 
-  /** Only owners, managers and Kaunta set a counter person's PIN; it is logged (not the digits). */
+  /** Only owners, managers and PolySales set a counter person's PIN; it is logged (not the digits). */
   const setPin = async (p: Pick<Person, 'id' | 'name'>, pin: string) => {
     const pin_hash = await hashPin(pin);
     await recordAdminEvent(db, ctx, { type: 'pin_changed', payload: { person_id: p.id, pin_hash, pin_code: pin } });

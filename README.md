@@ -1,8 +1,8 @@
-# Kaunta Book
+# PolySales
 
-**Kaunta Book shows you when your till, your cash, and your shelf don't agree.**
+**PolySales shows you when your till, your cash, and your shelf don't agree.**
 
-Kaunta Book is a mobile-first, installable web app (PWA) for bars in Kenya. It is live at https://kaunta-book.vercel.app. Counter staff record what was served and confirm that it was paid for. Owners and managers see where money or stock went missing. Customers pay the bar directly by M-Pesa Till or cash. **Kaunta Book never takes or moves payments.**
+PolySales is a mobile-first, installable web app (PWA) for bars in Kenya. It is live at https://polysales-pos.vercel.app. Counter staff record what was served and confirm that it was paid for. Owners and managers see where money or stock went missing. Customers pay the bar directly by M-Pesa Till or cash. **PolySales never takes or moves payments.**
 
 It works in English and Kiswahili. It keeps working offline: every counter write goes to a local outbox first and syncs when the phone is back online.
 
@@ -28,13 +28,13 @@ It works in English and Kiswahili. It keeps working offline: every counter write
 
 ## Who it is for
 
-| Role | Where | What they do in Kaunta |
+| Role | Where | What they do in PolySales |
 |---|---|---|
 | **Counter staff** | Behind a dark, busy counter, on a cheap Android phone, often offline | Sign in with a 4-digit PIN. Record a sale in 2 taps (pay later) or 3 taps (paid). Take payments, request voids, close their shift |
 | **Servers** | On the floor | Have no login. They appear in the server picker so each order shows who served it |
 | **Managers** | Phone or laptop | Sign in with a username and 4-digit PIN. Manage products, stock, kegs and staff. Approve voids, comps and write-offs. Reconcile |
 | **Owners** | Often from home | Sign in with a username and password. See everything managers see, plus managers, bar codes and more bars, all aimed at one question: *did I lose money today, and where?* |
-| **Kaunta (super admin)** | `/super` | Creates owners and their first bar. Sets how many bars an owner may open. Suspends bars or staff. Resets PINs and passwords |
+| **PolySales (super admin)** | `/super` | Creates owners and their first bar. Sets how many bars an owner may open. Suspends bars or staff. Resets PINs and passwords |
 
 Owners and managers can also sell at the counter.
 
@@ -62,7 +62,7 @@ Owners and managers can also sell at the counter.
 - **First run**: a new bar can add 12 preset products in one tap.
 - **Many bars**: one account can run several bars. A bar switcher sits in the header.
 
-**Platform (`/super`)**: totals for every bar, details for each bar, owners and managers, adding an owner, bar limits, suspension, and opening any bar's admin as Kaunta. Kaunta's own actions are hidden from the owners' and managers' logs.
+**Platform (`/super`)**: totals for every bar, details for each bar, owners and managers, adding an owner, bar limits, suspension, and opening any bar's admin as PolySales. PolySales's own actions are hidden from the owners' and managers' logs.
 
 ## Quick start (browser demo)
 
@@ -75,7 +75,7 @@ npm run dev
 
 Open the URL Vite prints, usually <http://localhost:5173>.
 
-With no Supabase keys in `.env.local`, Kaunta runs as a **browser-only demo**. Sample data is generated locally and nothing leaves the browser.
+With no Supabase keys in `.env.local`, PolySales runs as a **browser-only demo**. Sample data is generated locally and nothing leaves the browser.
 
 | To try | Go to | Use |
 |---|---|---|
@@ -107,10 +107,10 @@ The sample bar's counter is fixed at 22:20 and its admin at 02:14 on the sample 
    npx supabase db push
    ```
 
-3. In the SQL editor, set Kaunta's password once:
+3. In the SQL editor, set PolySales's password once:
 
    ```sql
-   select public.set_super_password('a long password only Kaunta knows');
+   select public.set_super_password('a long password only PolySales knows');
    ```
 
 4. Restart `npm run dev`, open `/super`, and add an owner with their first bar.
@@ -145,7 +145,7 @@ Owners and managers are told when a request waits for them, stock runs low, or a
 | `/counter/login` | Bar code (first time on a device), then staff list and PIN |
 | `/counter/sell`, `/counter/orders`, `/counter/orders/:id`, `/counter/orders/:id/void`, `/counter/shift/close`, `/counter/sync` | Counter screens |
 | `/admin/*` | Owner and manager screens, plus `/admin/account` to change your own password or PIN |
-| `/super/*` | Kaunta super admin |
+| `/super/*` | PolySales super admin |
 | `/dev/components` | Component gallery (tokens, chips, sync pill) |
 
 The installed app opens on whatever the device used last, so a counter phone goes straight to its counter.
@@ -220,7 +220,7 @@ npm run test:e2e   # Playwright
 
 `npm run app` serves the production build with the service worker on port 4173. Browsers allow installing only over HTTPS, except on `localhost`. To install on a real phone, deploy the `dist/` folder to an HTTPS host, or use a tunnel.
 
-The landing page offers **Install Kaunta** where Chrome, Edge or Android support it, and shows the Share → Add to Home Screen hint on iPhone. Once installed, the app starts offline.
+The landing page offers **Install PolySales** where Chrome, Edge or Android support it, and shows the Share → Add to Home Screen hint on iPhone. Once installed, the app starts offline.
 
 ## Design rules every change must keep
 

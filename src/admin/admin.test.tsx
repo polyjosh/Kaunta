@@ -334,7 +334,7 @@ describe('Staff & devices (R-PIN-1, R-DEV-2; PINs set by owners and managers)', 
     expect(await screen.findByRole('heading', { name: 'New PIN for Baraka' })).toBeInTheDocument();
     const baraka = (await db.people.toArray()).find((p) => p.name === 'Baraka')!;
     expect(baraka).toMatchObject({ role: 'counter', login: 'pin', pin_code: '9753' });
-    // Managers come from Kaunta, not from here.
+    // Managers come from PolySales, not from here.
     await user.click(screen.getByRole('button', { name: '+ Add person' }));
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Counter staff', 'Server']);
   });

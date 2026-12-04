@@ -14,7 +14,7 @@ export interface EngineState {
   /** When the next retry is due (ms since epoch), while backing off. */
   nextRetryAt: number | null;
   /** Why the engine has stopped trying, if it has. */
-  /** 'suspended': Kaunta suspended the bar; the periodic pull carries on and clears it once access is given back. */
+  /** 'suspended': PolySales suspended the bar; the periodic pull carries on and clears it once access is given back. */
   stopped: 'unpaired' | 'revoked' | 'suspended' | null;
 }
 

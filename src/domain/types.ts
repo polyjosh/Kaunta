@@ -34,7 +34,7 @@ export interface Bar {
   keg_foam_allowance_cups: number;
   /** What a counter phone types to join this bar (see domain/barCode.ts). Admins see it; on a server, phones are sent it after joining. */
   counter_code?: string;
-  /** When Kaunta last reset the bar to new (every record cleared); browsers holding older data drop it. */
+  /** When PolySales last reset the bar to new (every record cleared); browsers holding older data drop it. */
   reset_at?: Instant | null;
 }
 
@@ -54,7 +54,7 @@ export interface Person {
    */
   pin_hash: string | null;
   /**
-   * The 4-digit PIN itself, for counter staff: owners, managers and Kaunta set
+   * The 4-digit PIN itself, for counter staff: owners, managers and PolySales set
    * it and can look it up (staff can't change it). Only admin stores hold it;
    * a server never sends it to counter phones.
    */

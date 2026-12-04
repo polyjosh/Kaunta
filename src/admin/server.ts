@@ -42,11 +42,11 @@ export type AccountSignIn =
   | { ok: false; reason: 'wrong'; triesLeft: number | null }
   | { ok: false; reason: 'locked'; until: Instant };
 
-/** Who is signed in and what Kaunta lets them do (admin_me). */
+/** Who is signed in and what PolySales lets them do (admin_me). */
 export interface AccountMe {
   account: Account;
   bar_limit: { used: number; max: number | null };
-  /** Names of their bars Kaunta suspended. */
+  /** Names of their bars PolySales suspended. */
   suspended: string[];
 }
 
@@ -56,7 +56,7 @@ const STORAGE_KEY = 'kaunta.adminSession';
 const SUPER_STORAGE_KEY = 'kaunta.superServerSession';
 
 /**
- * The server for owners and managers (or, with `kaunta`, for Kaunta), over
+ * The server for owners and managers (or, with `kaunta`, for PolySales), over
  * plain fetch like the counter's transport. Sign-in gives a session token;
  * every call goes through kaunta_admin (or kaunta_super) with it, sent with
  * the publishable key only.
@@ -135,7 +135,7 @@ export class AdminServer {
     return r.reason === 'locked' ? { ok: false, reason: 'locked', until: r.until! } : { ok: false, reason: 'wrong', triesLeft: r.tries_left ?? null };
   }
 
-  /** Kaunta: its password. */
+  /** PolySales: its password. */
   async superSignIn(password: string): Promise<'ok' | 'wrong' | 'locked' | 'not_set'> {
     const r = await this.post<{ ok: boolean; token?: string; reason?: 'wrong' | 'locked' | 'not_set' }>('super_sign_in', { p_password: password });
     if (r.ok && r.token) {
@@ -154,12 +154,12 @@ export class AdminServer {
   /** The bars this sign-in may run (owner or admin in each; suspended bars left out). */
   bars = (): Promise<BarSummary[]> => this.call<BarSummary[]>('admin_bars');
 
-  /** An owner starts another bar (within Kaunta's limit); they are its owner. */
+  /** An owner starts another bar (within PolySales's limit); they are its owner. */
   createBar = (name: string): Promise<BarSummary> => this.call<BarSummary>('admin_create_bar', { p_name: name });
 
   me = (): Promise<AccountMe> => this.call<AccountMe>('admin_me');
 
-  /** An owner's platform (their account, managers, bars and who runs them); Kaunta's is everything. */
+  /** An owner's platform (their account, managers, bars and who runs them); PolySales's is everything. */
   platform = (): Promise<Platform> => this.call<Platform>(this.kaunta ? 'super_platform' : 'admin_platform');
 
   changeSecret = (current: string, next: string, counterHash: string) =>
@@ -206,7 +206,7 @@ const wire = (e: AdminOutboxEntry) => ({ id: e.id, type: e.type, payload: e.payl
 export async function applyAdminPull(db: KauntaDB, data: AdminPull): Promise<boolean> {
   return db.transaction('rw', db.tables, async () => {
     if ((await db.adminOutbox.where('status').equals('pending').count()) > 0) return false;
-    // Kaunta reset the bar (bar.reset_at): drop everything held of it and pull it again from the start.
+    // PolySales reset the bar (bar.reset_at): drop everything held of it and pull it again from the start.
     const resetValue = (data.bar ?? []).map((b) => b.reset_at).find((v) => typeof v === 'string');
     if (typeof resetValue === 'string') {
       const resetAt = new Date(resetValue).toISOString();

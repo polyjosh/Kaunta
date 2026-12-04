@@ -8,7 +8,7 @@ import type { MessageKey } from '../lib/i18n';
 
 /**
  * Owner or manager sign in: a username, then the owner's password or the
- * manager's 4-digit PIN (Kaunta created the account and set the first one).
+ * manager's 4-digit PIN (PolySales created the account and set the first one).
  * Then the bars this person runs.
  */
 export function OwnerSignIn({
@@ -74,13 +74,13 @@ export function OwnerSignIn({
           <button type="button" aria-pressed={locale === 'en'} onClick={() => setLocale('en')}>English</button>
           <button type="button" aria-pressed={locale === 'sw'} onClick={() => setLocale('sw')}>Kiswahili</button>
         </div>
-        <a className="a-link" href="/?home">← Kaunta Book</a>
+        <a className="a-link" href="/?home">← PolySales</a>
       </form>
     </div>
   );
 }
 
-/** Signed in, but no bar yet (Kaunta adds an owner's first bar). */
+/** Signed in, but no bar yet (PolySales adds an owner's first bar). */
 export function NoBars({ onSignOut, suspended = [] }: { onSignOut: () => void; suspended?: string[] }) {
   const { t } = useI18n();
   return (

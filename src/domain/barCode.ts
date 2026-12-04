@@ -1,6 +1,6 @@
 /**
  * The counter code of a bar: what a counter phone types once to join the bar
- * (staff then log in with their PIN). Kaunta makes one when a bar is created
+ * (staff then log in with their PIN). PolySales makes one when a bar is created
  * (8 characters from an alphabet without look-alikes); the owner may choose
  * their own instead: 6 to 12 letters or digits, unique across all bars.
  *
@@ -48,7 +48,7 @@ export function makeBarCode(random: (n: number) => Uint8Array = (n) => crypto.ge
 }
 
 /**
- * A code an owner (or Kaunta) may choose: 6–12 letters or digits with at
+ * A code an owner (or PolySales) may choose: 6–12 letters or digits with at
  * least one letter, so it can never be mistaken for a 6-digit pairing code.
  */
 export function isChoosableBarCode(input: string): boolean {

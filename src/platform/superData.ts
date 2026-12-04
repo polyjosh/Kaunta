@@ -20,7 +20,7 @@ export interface BarSnapshot {
   activity: AuditEvent[];
 }
 
-/** Where the platform screens read a bar from: this browser's demo stores, or (on the server) a pull of it as Kaunta. */
+/** Where the platform screens read a bar from: this browser's demo stores, or (on the server) a pull of it as PolySales. */
 export interface SnapshotSource {
   storeFor: (barId: string) => KauntaDB;
   prepare: (bar: PlatformBar) => Promise<KauntaDB>;
@@ -32,7 +32,7 @@ export function setSnapshotSource(next: SnapshotSource | null): void {
   source = next;
 }
 
-/** Pull the bars again (after Kaunta changed one, and every 20 s on the server). */
+/** Pull the bars again (after PolySales changed one, and every 20 s on the server). */
 const bumps = new Set<() => void>();
 export function refreshSnapshots(): void {
   bumps.forEach((b) => b());

@@ -133,7 +133,7 @@ describe('sending', () => {
     const sent = await one<{ url: string; headers: Record<string, string>; body: any }>('select url, headers, body from net.sent');
     expect(sent.url).toBe('https://api.onesignal.com/notifications?c=push');
     expect(sent.headers.Authorization).toBe('Key os_v2_app_xyz');
-    expect(sent.body).toMatchObject({ app_id: 'app-123', target_channel: 'push', headings: { en: 'Shift started' }, web_url: 'https://kaunta-book.vercel.app/admin/reconcile' });
+    expect(sent.body).toMatchObject({ app_id: 'app-123', target_channel: 'push', headings: { en: 'Shift started' }, web_url: 'https://polysales-pos.vercel.app/admin/reconcile' });
     // The screen stays a path in data, for the app itself.
     expect(sent.body.data.url).toBe('/admin/reconcile');
     expect(sent.body.include_aliases.external_id.sort()).toEqual(['account_acc_mgr', 'account_acc_njeri']);

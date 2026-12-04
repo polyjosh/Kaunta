@@ -31,12 +31,12 @@ interface SessionValue {
   /** The signed-in owner or manager's own account (username + password or PIN), when there is one. */
   account?: AccountChoice;
   /**
-   * Kaunta (the super admin) opened this bar from /super: every owner tab, as
-   * Kaunta. What Kaunta does is left out of what owners and managers see in
-   * their logs; Kaunta sees it.
+   * PolySales (the super admin) opened this bar from /super: every owner tab, as
+   * PolySales. What PolySales does is left out of what owners and managers see in
+   * their logs; PolySales sees it.
    */
   kaunta: boolean;
-  /** Owners: how many bars they own and how many Kaunta allows (null = no limit). */
+  /** Owners: how many bars they own and how many PolySales allows (null = no limit). */
   barLimit?: { used: number; max: number | null };
 }
 
@@ -46,7 +46,7 @@ export interface AccountChoice {
   username: string;
   /** Owners have a password, managers a 4-digit PIN. */
   secret: 'password' | 'pin';
-  /** Kaunta set the password or PIN in force: suggest changing it. */
+  /** PolySales set the password or PIN in force: suggest changing it. */
   pinSetByKaunta: boolean;
   changePin: (current: string, next: string) => Promise<'current' | 'invalid' | 'same' | null>;
 }
@@ -73,13 +73,13 @@ const demoPairingCode = (now: () => Date) => async (): Promise<PairingCode> => (
 
 const SessionContext = createContext<SessionValue | null>(null);
 
-/** Who Kaunta is in a bar's admin: not a person of the bar, so never on its staff list or counter. */
+/** Who PolySales is in a bar's admin: not a person of the bar, so never on its staff list or counter. */
 export const KAUNTA_PERSON: Person = {
-  id: KAUNTA_ACTOR, name: 'Kaunta', initial: 'K', colour: '#F28C38', role: 'owner', login: 'password',
+  id: KAUNTA_ACTOR, name: 'PolySales', initial: 'P', colour: '#F28C38', role: 'owner', login: 'password',
   pin_hash: null, pin_locked_until: null, failed_pin_attempts: 0, archived_at: null,
 };
 
-/** Hides what Kaunta did from owners and managers; Kaunta sees everything. */
+/** Hides what PolySales did from owners and managers; PolySales sees everything. */
 export function visibleTo<E extends { actor_id: string }>(events: E[], kaunta: boolean): E[] {
   return kaunta ? events : events.filter((e) => e.actor_id !== KAUNTA_ACTOR);
 }
@@ -97,7 +97,7 @@ export function AdminSessionProvider({
   asKaunta = false,
   children,
 }: {
-  /** Opened by Kaunta from /super. */
+  /** Opened by PolySales from /super. */
   asKaunta?: boolean;
   personId?: string | null;
   signOut?: () => void;
@@ -140,7 +140,7 @@ export function AdminSessionProvider({
       kaunta: asKaunta,
     };
   }, [loaded, signOut, createPairingCode, bars, account, asKaunta]);
-  // The counter on this browser lets this owner or manager straight in (not Kaunta: it is no one at the counter).
+  // The counter on this browser lets this owner or manager straight in (not PolySales: it is no one at the counter).
   const herePerson = asKaunta ? undefined : value?.person.id;
   const hereBar = value?.barId;
   useEffect(() => {
